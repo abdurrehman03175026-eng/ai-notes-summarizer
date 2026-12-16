@@ -84,7 +84,7 @@ def chunk_text_by_tokens(
 
 
 def _generate_raw_summary(text: str, min_len: int, max_len: int) -> str:
-    """Run BART beam-search generation on a single chunk."""
+    """Run BART beam-search generation on a single chunk without expanding short text."""
     tokenizer, model = get_model_and_tokenizer()
     inputs = tokenizer(
         text,
@@ -92,9 +92,11 @@ def _generate_raw_summary(text: str, min_len: int, max_len: int) -> str:
         truncation=True,
         return_tensors="pt",
     )
-    input_len = inputs["input_ids"].shape[1]
-    effective_max = max(24, min(max_len, max(28, input_len + 15)))
-    effective_min = min(min_len, max(8, effective_max - 10))
+    input_len = int(inputs["input_ids"].shape[1])
+
+    # Strictly cap output below input length so the model never pads/hallucinates extra words
+    effective_max = max(10, min(max_len, int(input_len * 0.75)))
+    effective_min = min(min_len, max(4, int(effective_max * 0.4)))
 
     with torch.no_grad():
         summary_ids = model.generate(
@@ -215,10 +217,14 @@ def summarize_document(
         length_key = "medium"
     min_len, max_len = LENGTH_PRESETS[length_key]
 
+    orig_words = len(cleaned.split())
     tokenizer, _ = get_model_and_tokenizer()
     chunks = chunk_text_by_tokens(cleaned, tokenizer)
 
-    if len(chunks) == 1:
+    # Guard against tiny inputs (< 15 words): return directly instead of forcing BART to hallucinate
+    if orig_words < 15:
+        combined_summary = cleaned
+    elif len(chunks) == 1:
         combined_summary = _generate_raw_summary(chunks[0], min_len, max_len)
     else:
         chunk_summaries = [
@@ -234,7 +240,6 @@ def summarize_document(
         combined_summary, key_points, style_option, len(chunks)
     )
 
-    orig_words = len(cleaned.split())
     sum_words = len(combined_summary.split())
     reduction = (
         round((1 - (sum_words / orig_words)) * 100, 1) if orig_words > 0 else 0.0

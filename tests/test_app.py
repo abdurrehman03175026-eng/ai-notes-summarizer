@@ -143,6 +143,11 @@ def test_signup_login_logout_and_user_isolation(client):
 
 
 def test_summarization_short_and_long_chunking():
+    # Tiny 1-word input must NOT be elaborated/hallucinated
+    tiny_res = summarize_document("i", length_option="medium", style_option="paragraph")
+    assert tiny_res["summary"] == "i"
+    assert tiny_res["word_count_summary"] == 1
+
     short_text = (
         "Professor: Today we covered backpropagation and gradient descent. "
         "Students: Will this be on Friday's quiz? "
