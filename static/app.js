@@ -55,8 +55,6 @@ async function fetchMe() {
 
 function renderResult(data) {
   state.lastResult = data;
-  el("source-preview").textContent = data.source_text || "";
-  el("source-preview").classList.remove("muted");
   el("source-stats").textContent = `${data.word_count_original} words`;
 
   el("summary-output").textContent = data.summary || "";
@@ -64,38 +62,14 @@ function renderResult(data) {
   el("summary-stats").textContent =
     `${data.word_count_summary} words (${data.compression_percent}% shorter)`;
 
-  const termsEl = el("key-terms");
-  termsEl.innerHTML = "";
-  termsEl.classList.remove("muted");
-  if (data.key_terms && data.key_terms.length) {
-    data.key_terms.forEach((term) => {
-      const span = document.createElement("span");
-      span.className = "chip";
-      span.textContent = term;
-      termsEl.appendChild(span);
-    });
-  } else {
-    termsEl.textContent = "No key terms extracted.";
-  }
-
-  const ptsEl = el("key-points");
-  ptsEl.innerHTML = "";
-  ptsEl.classList.remove("muted");
-  if (data.key_points && data.key_points.length) {
-    data.key_points.forEach((pt) => {
-      const li = document.createElement("li");
-      li.textContent = pt;
-      ptsEl.appendChild(li);
-    });
-  } else {
-    const li = document.createElement("li");
-    li.textContent = "No key points extracted.";
-    ptsEl.appendChild(li);
-  }
-
   el("btn-save").disabled = false;
   document.querySelectorAll(".export-btn").forEach((b) => (b.disabled = false));
 }
+
+el("notes-input").addEventListener("input", () => {
+  const words = el("notes-input").value.trim().split(/\s+/).filter(Boolean).length;
+  el("source-stats").textContent = `${words} words`;
+});
 
 el("file-input").addEventListener("change", async (e) => {
   clearAlert();
@@ -108,8 +82,6 @@ el("file-input").addEventListener("change", async (e) => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Extraction failed.");
     el("notes-input").value = data.extracted_text;
-    el("source-preview").textContent = data.extracted_text;
-    el("source-preview").classList.remove("muted");
     el("source-stats").textContent = `${data.word_count} words`;
     if (!el("doc-title").value.trim()) {
       el("doc-title").value = file.name.replace(/\.[^.]+$/, "");

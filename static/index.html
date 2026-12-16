@@ -30,9 +30,12 @@
 
     <!-- Workspace View -->
     <section id="view-workspace" class="workspace-grid">
-      <!-- Input Panel -->
+      <!-- Input Space -->
       <div class="card">
-        <h2>1. Document &amp; Settings</h2>
+        <div class="panel-header">
+          <h2>Input Notes</h2>
+          <span id="source-stats" class="badge">0 words</span>
+        </div>
 
         <label class="field-label" for="doc-title">Document Title</label>
         <input id="doc-title" type="text" class="input" placeholder="e.g., Week 4 Lecture — Neural Networks" />
@@ -40,11 +43,11 @@
         <label class="field-label" for="file-input">Upload Document (PDF, DOCX, TXT)</label>
         <div class="upload-box">
           <input id="file-input" type="file" accept=".pdf,.docx,.txt" />
-          <p class="hint">Max 15 MB. Text is extracted and cleaned automatically.</p>
+          <p class="hint">Max 15 MB. Extracted text will appear below.</p>
         </div>
 
-        <label class="field-label" for="notes-input">Or Paste Lecture Notes / Text</label>
-        <textarea id="notes-input" rows="10" class="textarea" placeholder="Paste your lecture notes, article, or transcript here..."></textarea>
+        <label class="field-label" for="notes-input">Paste or Edit Text</label>
+        <textarea id="notes-input" rows="12" class="textarea" placeholder="Paste your lecture notes, article, or upload a file..."></textarea>
 
         <div class="options-row">
           <div>
@@ -66,53 +69,30 @@
         </div>
 
         <div class="action-row">
-          <button id="btn-summarize" class="btn btn-primary btn-lg" type="button">Generate Summary</button>
+          <button id="btn-summarize" class="btn btn-primary btn-lg" type="button">Summarize</button>
           <button id="btn-save" class="btn btn-outline" type="button" disabled>Save to Dashboard</button>
         </div>
 
         <div id="loading-state" class="loading hidden">
           <span class="spinner"></span>
-          <span>Processing document and generating summary...</span>
+          <span>Summarizing your notes...</span>
         </div>
       </div>
 
-      <!-- Output Panel -->
-      <div class="output-stack">
-        <div class="card">
-          <div class="panel-header">
-            <h2>2. Extracted Source Preview</h2>
-            <span id="source-stats" class="badge">0 words</span>
-          </div>
-          <pre id="source-preview" class="preview-box muted">Upload a file or paste text to preview cleaned source content.</pre>
+      <!-- Summary Output Space -->
+      <div class="card">
+        <div class="panel-header">
+          <h2>Summary Output</h2>
+          <span id="summary-stats" class="badge">Waiting for input</span>
         </div>
 
-        <div class="card">
-          <div class="panel-header">
-            <h2>3. Generated Summary</h2>
-            <span id="summary-stats" class="badge">Waiting for input</span>
-          </div>
-          <div id="summary-output" class="summary-box muted">Your structured summary will appear here.</div>
+        <div id="summary-output" class="summary-box muted" style="min-height: 360px; max-height: 520px;">Your generated summary will appear here.</div>
 
-          <div class="export-bar">
-            <span>Export:</span>
-            <button class="btn btn-sm btn-outline export-btn" data-fmt="txt" type="button" disabled>TXT</button>
-            <button class="btn btn-sm btn-outline export-btn" data-fmt="docx" type="button" disabled>DOCX</button>
-            <button class="btn btn-sm btn-outline export-btn" data-fmt="pdf" type="button" disabled>PDF</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>4. Key Terms &amp; Important Points</h2>
-          <div class="sub-section">
-            <h3>Key Terms</h3>
-            <div id="key-terms" class="chips muted">No key terms extracted yet.</div>
-          </div>
-          <div class="sub-section">
-            <h3>Key Points</h3>
-            <ul id="key-points" class="key-points muted">
-              <li>No key points extracted yet.</li>
-            </ul>
-          </div>
+        <div class="export-bar">
+          <span>Export:</span>
+          <button class="btn btn-sm btn-outline export-btn" data-fmt="txt" type="button" disabled>TXT</button>
+          <button class="btn btn-sm btn-outline export-btn" data-fmt="docx" type="button" disabled>DOCX</button>
+          <button class="btn btn-sm btn-outline export-btn" data-fmt="pdf" type="button" disabled>PDF</button>
         </div>
       </div>
     </section>
