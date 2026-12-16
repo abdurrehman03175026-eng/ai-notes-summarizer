@@ -180,20 +180,23 @@ async function loadDashboard() {
     data.documents.forEach((doc) => {
       const row = document.createElement("div");
       row.className = "doc-item";
-      row.innerHTML = `
-        <div>
-          <strong>${doc.title}</strong>
-          <div class="doc-meta">${doc.source_type.toUpperCase()} · ${doc.length_option} · ${doc.word_count_original} -> ${doc.word_count_summary} words · ${doc.created_at}</div>
-        </div>
-        <div class="doc-actions">
-          <button class="btn btn-sm btn-outline" data-view="${doc.id}">Open</button>
-          <a class="btn btn-sm btn-outline" href="/api/documents/${doc.id}/export/pdf">PDF</a>
-          <a class="btn btn-sm btn-outline" href="/api/documents/${doc.id}/export/docx">DOCX</a>
-          <a class="btn btn-sm btn-outline" href="/api/documents/${doc.id}/export/txt">TXT</a>
-          <button class="btn btn-sm btn-danger" data-del="${doc.id}">Delete</button>
-        </div>
-      `;
-      row.querySelector(`[data-view="${doc.id}"]`).addEventListener("click", async () => {
+
+      const info = document.createElement("div");
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = doc.title;
+      const metaEl = document.createElement("div");
+      metaEl.className = "doc-meta";
+      metaEl.textContent = `${doc.source_type.toUpperCase()} · ${doc.length_option} · ${doc.word_count_original} -> ${doc.word_count_summary} words · ${doc.created_at}`;
+      info.appendChild(titleEl);
+      info.appendChild(metaEl);
+
+      const actions = document.createElement("div");
+      actions.className = "doc-actions";
+
+      const openBtn = document.createElement("button");
+      openBtn.className = "btn btn-sm btn-outline";
+      openBtn.textContent = "Open";
+      openBtn.addEventListener("click", async () => {
         const r = await fetch(`/api/documents/${doc.id}`);
         const d = await r.json();
         if (r.ok) {
@@ -215,10 +218,27 @@ async function loadDashboard() {
           switchView("workspace");
         }
       });
-      row.querySelector(`[data-del="${doc.id}"]`).addEventListener("click", async () => {
+      actions.appendChild(openBtn);
+
+      ["pdf", "docx", "txt"].forEach((fmt) => {
+        const link = document.createElement("a");
+        link.className = "btn btn-sm btn-outline";
+        link.href = `/api/documents/${doc.id}/export/${fmt}`;
+        link.textContent = fmt.toUpperCase();
+        actions.appendChild(link);
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn btn-sm btn-danger";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", async () => {
         const r = await fetch(`/api/documents/${doc.id}`, { method: "DELETE" });
         if (r.ok) loadDashboard();
       });
+      actions.appendChild(delBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
       listEl.appendChild(row);
     });
   } catch (err) {

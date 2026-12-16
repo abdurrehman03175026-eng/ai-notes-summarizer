@@ -224,21 +224,37 @@ def summarize_document(
     # Guard against tiny inputs (< 15 words): return directly instead of forcing BART to hallucinate
     if orig_words < 15:
         combined_summary = cleaned
+        formatted_summary = cleaned
     elif len(chunks) == 1:
         combined_summary = _generate_raw_summary(chunks[0], min_len, max_len)
+        key_points = extract_key_points(cleaned, max_points=5)
+        formatted_summary = format_summary(
+            combined_summary, key_points, style_option, len(chunks)
+        )
     else:
         chunk_summaries = [
             _generate_raw_summary(chunk, max(15, min_len // 2), max(45, max_len // 2))
             for chunk in chunks
         ]
         merged = " ".join(chunk_summaries)
+        # Iteratively reduce if combined chunk summaries still exceed BART's 512-token window
+        while len(tokenizer.encode(merged, add_special_tokens=False)) > 480:
+            sub_chunks = chunk_text_by_tokens(merged, tokenizer, max_chunk_tokens=450)
+            if len(sub_chunks) <= 1:
+                break
+            merged = " ".join(
+                _generate_raw_summary(sc, max(15, min_len // 2), max(45, max_len // 2))
+                for sc in sub_chunks
+            )
         combined_summary = _generate_raw_summary(merged, min_len, max_len)
+        key_points = extract_key_points(cleaned, max_points=5)
+        formatted_summary = format_summary(
+            combined_summary, key_points, style_option, len(chunks)
+        )
 
     key_terms = extract_key_terms(cleaned, top_k=10)
-    key_points = extract_key_points(cleaned, max_points=5)
-    formatted_summary = format_summary(
-        combined_summary, key_points, style_option, len(chunks)
-    )
+    if orig_words < 15:
+        key_points = extract_key_points(cleaned, max_points=5)
 
     sum_words = len(combined_summary.split())
     reduction = (

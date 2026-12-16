@@ -38,9 +38,11 @@ def clean_extracted_text(raw_text: str) -> str:
 
 
 def extract_text_from_txt(file_bytes: bytes) -> str:
-    """Decode TXT bytes using UTF-8 with Latin-1 fallback."""
+    """Decode TXT bytes using UTF-8 with Latin-1 fallback, rejecting binary payloads."""
     if not file_bytes:
         raise PreprocessingError("The uploaded TXT file is empty.")
+    if b"\x00" in file_bytes:
+        raise PreprocessingError("The uploaded TXT file appears to be binary or corrupted.")
     try:
         raw = file_bytes.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -57,11 +59,17 @@ def extract_text_from_pdf(file_bytes: bytes) -> str:
         raise PreprocessingError("The uploaded PDF file is empty.")
     try:
         reader = PdfReader(io.BytesIO(file_bytes))
+        if reader.is_encrypted:
+            raise PreprocessingError(
+                "This PDF is password-protected and cannot be extracted."
+            )
         pages = []
         for page in reader.pages:
             page_text = page.extract_text() or ""
             if page_text.strip():
                 pages.append(page_text)
+    except PreprocessingError:
+        raise
     except Exception as exc:
         raise PreprocessingError(f"Could not parse PDF file: {exc}") from exc
 

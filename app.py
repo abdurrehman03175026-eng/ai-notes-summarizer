@@ -1,5 +1,6 @@
 """FastAPI backend for the AI Notes Summarizer web application."""
 
+from contextlib import asynccontextmanager
 import json
 from pathlib import Path
 from typing import List, Optional
@@ -25,19 +26,21 @@ from src.summarizer import summarize_document
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 SESSION_COOKIE_NAME = "session_token"
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
     title="AI Notes Summarizer",
     description="Document extraction, BART summarization, key information extraction, user dashboard, and export.",
     version="2.0.0",
+    lifespan=lifespan,
 )
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    init_db()
 
 
 class SignupRequest(BaseModel):
@@ -160,6 +163,12 @@ async def api_summarize(
     file: Optional[UploadFile] = File(default=None),
     user: Optional[dict] = Depends(get_optional_user),
 ):
+    if save and not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Please log in to save summaries to your private dashboard.",
+        )
+
     source_type = "text"
     original_filename = None
 

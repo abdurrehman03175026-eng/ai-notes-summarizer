@@ -78,6 +78,9 @@ def test_reject_empty_unsupported_and_malformed_files():
     with pytest.raises(PreprocessingError, match="no readable text"):
         extract_and_clean_file("whitespace.txt", b"   \n  ")
 
+    with pytest.raises(PreprocessingError, match="binary"):
+        extract_and_clean_file("fake.txt", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+
     with pytest.raises(PreprocessingError, match="Unsupported"):
         extract_and_clean_file("image.png", b"\x89PNG\r\n")
 
@@ -92,6 +95,13 @@ def test_reject_empty_unsupported_and_malformed_files():
 
 
 def test_signup_login_logout_and_user_isolation(client):
+    # Unauthenticated save=true must fail immediately with 401
+    r_unauth = client.post(
+        "/api/summarize",
+        data={"text": "Some notes to summarize.", "save": "true"},
+    )
+    assert r_unauth.status_code == 401
+
     # User A signs up
     r_a = client.post(
         "/api/auth/signup",
@@ -143,8 +153,8 @@ def test_signup_login_logout_and_user_isolation(client):
 
 
 def test_summarization_short_and_long_chunking():
-    # Tiny 1-word input must NOT be elaborated/hallucinated
-    tiny_res = summarize_document("i", length_option="medium", style_option="paragraph")
+    # Tiny 1-word input must NOT be elaborated/hallucinated even with headings style
+    tiny_res = summarize_document("i", length_option="medium", style_option="headings")
     assert tiny_res["summary"] == "i"
     assert tiny_res["word_count_summary"] == 1
 
