@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Notes Summarizer</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <div>
+        <h1>AI Notes Summarizer</h1>
+        <p class="subtitle">Fine-Tuned BART · Study Document Workspace</p>
+      </div>
+    </div>
+
+    <nav class="nav-actions">
+      <button id="tab-workspace" class="btn btn-ghost active" type="button">Workspace</button>
+      <button id="tab-dashboard" class="btn btn-ghost hidden" type="button">My Dashboard</button>
+      <span id="user-badge" class="user-badge hidden"></span>
+      <button id="btn-open-auth" class="btn btn-primary" type="button">Login / Sign Up</button>
+      <button id="btn-logout" class="btn btn-outline hidden" type="button">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="alert-banner" class="alert hidden" role="alert"></div>
+
+    <!-- Workspace View -->
+    <section id="view-workspace" class="workspace-grid">
+      <!-- Input Panel -->
+      <div class="card">
+        <h2>1. Document &amp; Settings</h2>
+
+        <label class="field-label" for="doc-title">Document Title</label>
+        <input id="doc-title" type="text" class="input" placeholder="e.g., Week 4 Lecture — Neural Networks" />
+
+        <label class="field-label" for="file-input">Upload Document (PDF, DOCX, TXT)</label>
+        <div class="upload-box">
+          <input id="file-input" type="file" accept=".pdf,.docx,.txt" />
+          <p class="hint">Max 15 MB. Text is extracted and cleaned automatically.</p>
+        </div>
+
+        <label class="field-label" for="notes-input">Or Paste Lecture Notes / Text</label>
+        <textarea id="notes-input" rows="10" class="textarea" placeholder="Paste your lecture notes, article, or transcript here..."></textarea>
+
+        <div class="options-row">
+          <div>
+            <label class="field-label" for="length-select">Summary Length</label>
+            <select id="length-select" class="input">
+              <option value="short">Short (Concise)</option>
+              <option value="medium" selected>Medium (Balanced)</option>
+              <option value="long">Long (Detailed)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="style-select">Summary Style</label>
+            <select id="style-select" class="input">
+              <option value="headings" selected>Headings &amp; Takeaways</option>
+              <option value="bullets">Bullet Points</option>
+              <option value="paragraph">Paragraph</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-summarize" class="btn btn-primary btn-lg" type="button">Generate Summary</button>
+          <button id="btn-save" class="btn btn-outline" type="button" disabled>Save to Dashboard</button>
+        </div>
+
+        <div id="loading-state" class="loading hidden">
+          <span class="spinner"></span>
+          <span>Processing document and generating summary...</span>
+        </div>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="output-stack">
+        <div class="card">
+          <div class="panel-header">
+            <h2>2. Extracted Source Preview</h2>
+            <span id="source-stats" class="badge">0 words</span>
+          </div>
+          <pre id="source-preview" class="preview-box muted">Upload a file or paste text to preview cleaned source content.</pre>
+        </div>
+
+        <div class="card">
+          <div class="panel-header">
+            <h2>3. Generated Summary</h2>
+            <span id="summary-stats" class="badge">Waiting for input</span>
+          </div>
+          <div id="summary-output" class="summary-box muted">Your structured summary will appear here.</div>
+
+          <div class="export-bar">
+            <span>Export:</span>
+            <button class="btn btn-sm btn-outline export-btn" data-fmt="txt" type="button" disabled>TXT</button>
+            <button class="btn btn-sm btn-outline export-btn" data-fmt="docx" type="button" disabled>DOCX</button>
+            <button class="btn btn-sm btn-outline export-btn" data-fmt="pdf" type="button" disabled>PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. Key Terms &amp; Important Points</h2>
+          <div class="sub-section">
+            <h3>Key Terms</h3>
+            <div id="key-terms" class="chips muted">No key terms extracted yet.</div>
+          </div>
+          <div class="sub-section">
+            <h3>Key Points</h3>
+            <ul id="key-points" class="key-points muted">
+              <li>No key points extracted yet.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private Dashboard View -->
+    <section id="view-dashboard" class="card hidden">
+      <div class="panel-header">
+        <h2>My Saved Summaries</h2>
+        <button id="btn-refresh-docs" class="btn btn-outline btn-sm" type="button">Refresh</button>
+      </div>
+      <div id="dashboard-list" class="dashboard-list"></div>
+    </section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h2 id="auth-title">Login</h2>
+        <button id="btn-close-auth" class="btn btn-ghost btn-sm" type="button">&times;</button>
+      </div>
+      <div class="auth-tabs">
+        <button id="auth-tab-login" class="btn btn-sm btn-primary" type="button">Login</button>
+        <button id="auth-tab-signup" class="btn btn-sm btn-ghost" type="button">Sign Up</button>
+      </div>
+      <form id="auth-form">
+        <div id="signup-fields" class="hidden">
+          <label class="field-label" for="auth-username">Username</label>
+          <input id="auth-username" type="text" class="input" placeholder="e.g., student123" />
+          <label class="field-label" for="auth-email">Email</label>
+          <input id="auth-email" type="email" class="input" placeholder="student@university.edu" />
+        </div>
+        <div id="login-fields">
+          <label class="field-label" for="auth-identifier">Username or Email</label>
+          <input id="auth-identifier" type="text" class="input" placeholder="Username or email" />
+        </div>
+        <label class="field-label" for="auth-password">Password</label>
+        <input id="auth-password" type="password" class="input" placeholder="At least 6 characters" required />
+        <div id="auth-error" class="alert alert-error hidden"></div>
+        <button id="btn-auth-submit" class="btn btn-primary btn-lg" type="submit">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
