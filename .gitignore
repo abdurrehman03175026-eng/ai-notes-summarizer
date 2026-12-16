@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local SQLite database
+data/
+
+# Training outputs & large model weights (exceeds GitHub 100 MB limit)
+results/
+*.safetensors
+*.bin
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db

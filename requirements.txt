@@ -1,0 +1,15 @@
+torch
+transformers
+datasets
+fastapi
+uvicorn
+python-multipart
+pypdf
+python-docx
+reportlab
+pandas
+nltk
+evaluate
+rouge_score
+accelerate
+pytest
